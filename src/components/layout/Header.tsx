@@ -1,18 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 const navLinks = [
-  { label: "Inicio", href: "#inicio" },
-  { label: "Servicios", href: "#servicios" },
-  { label: "Proyectos", href: "#proyectos" },
-  { label: "Nosotros", href: "/quienes-somos" },
-  { label: "Equipo", href: "#equipo" },
+  { label: "Inicio",    href: "/",              anchor: null },
+  { label: "Servicios", href: "/#servicios",    anchor: "servicios" },
+  { label: "Proyectos", href: "/#proyectos",    anchor: "proyectos" },
+  { label: "Nosotros",  href: "/quienes-somos", anchor: null },
+  { label: "Equipo",    href: "/#equipo",       anchor: "equipo" },
 ];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  const getHref = (link: (typeof navLinks)[0]) => {
+    if (pathname === "/" && link.anchor) return `#${link.anchor}`;
+    return link.href;
+  };
+
+  const contactHref = pathname === "/" ? "#contacto" : "/#contacto";
 
   return (
     <header
@@ -25,35 +35,35 @@ export default function Header() {
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-16">
         {/* Logo */}
-        <a href="#inicio" className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3">
           <div className="bg-primary flex items-center justify-center w-9 h-9 shrink-0">
             <span className="text-white font-sans font-bold text-sm leading-none">VM</span>
           </div>
           <span className="text-white font-sans font-normal tracking-widest uppercase text-xs">
             Constructora VM
           </span>
-        </a>
+        </Link>
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-7">
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.label}
-              href={link.href}
+              href={getHref(link)}
               className="text-white/75 font-sans text-sm hover:text-primary transition-colors duration-200"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         {/* CTA */}
-        <a
-          href="#contacto"
+        <Link
+          href={contactHref}
           className="hidden md:inline-flex items-center gap-2 bg-primary text-white font-sans font-medium text-sm px-5 py-2.5 hover:bg-red-700 transition-colors duration-200"
         >
           Contáctenos
-        </a>
+        </Link>
 
         {/* Mobile menu toggle */}
         <button
@@ -72,22 +82,22 @@ export default function Header() {
           style={{ background: "rgba(13,17,23,0.97)" }}
         >
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.label}
-              href={link.href}
+              href={getHref(link)}
               onClick={() => setOpen(false)}
               className="text-white/75 font-sans text-sm hover:text-primary transition-colors duration-200"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
-          <a
-            href="#contacto"
+          <Link
+            href={contactHref}
             onClick={() => setOpen(false)}
             className="bg-primary text-white font-sans font-medium text-sm px-5 py-2.5 text-center hover:bg-red-700 transition-colors duration-200"
           >
             Contáctenos
-          </a>
+          </Link>
         </div>
       )}
     </header>
